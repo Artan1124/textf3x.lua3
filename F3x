@@ -1,0 +1,1952 @@
+--Script nazi C00LSOKO
+
+local replicatedStorage = game:GetService("ReplicatedStorage")
+local runService = game:GetService("RunService")
+local players = game:GetService("Players")
+local localPlayer = players.LocalPlayer
+local parent
+
+for index, value in ipairs(localPlayer:GetDescendants()) do
+  if value.Name == "SyncAPI" then
+    parent = value.Parent
+    break
+  end
+end
+
+if not parent then
+  for index2, value2 in ipairs(replicatedStorage:GetDescendants()) do
+    if value2.Name == "SyncAPI" then
+      parent = value2.Parent
+      break
+    end
+  end
+end
+
+if not parent or not parent:FindFirstChild("SyncAPI") then
+  warn("خطا: ابزار F3X پیدا نشد!")
+  return
+end
+
+local serverEndpoint = parent.SyncAPI.ServerEndpoint
+local v1 = 0
+
+local f1
+
+function f1(p1, p2, p3)
+  if not p2 or #p2 == 0 then
+    return
+  end
+
+  v1 = v1 + 1
+
+  task.spawn(function()
+    pcall(function()
+      if p3 ~= nil then
+        serverEndpoint:InvokeServer(p1, p2, p3)
+      else
+        serverEndpoint:InvokeServer(p1, p2)
+      end
+    end)
+
+    v1 = v1 - 1
+  end)
+end
+
+local f2
+
+function f2(p4, p5)
+  return tonumber(p4) or p5 or 0
+end
+
+local f3
+
+function f3(p6)
+  print("شروع ساخت پارت‌ها در جلوی پلیر...")
+  local v2 = {}
+
+  for match in p6:gsub("Part %d+:", "|||"):gmatch("([^|]+)") do
+    local v3, v4, v5 = match:match("Position:%s*%(([^,]+),%s*([^,]+),%s*([^)]+)%)")
+
+    if v3 and v4 and v5 then
+      local v6, v7, v8 = match:match("Rotation:%s*%(([^,]+),%s*([^,]+),%s*([^)]+)%)")
+      local v9, v10, v11 = match:match("Size:%s*%(([^,]+),%s*([^,]+),%s*([^)]+)%)")
+      local shapeSAD = match:match("Shape:%s*([%a%d]+)")
+      local v12, v13, v14 = match:match("Color:%s*([^,]+),%s*([^,]+),%s*([^%s\r\n]+)")
+      local materialSAD = match:match("Material:%s*([%a%d]+)")
+      local transparencySD = match:match("Transparency:%s*([%d%.]+)")
+      local decalFace, decalId = match:match("Decal%.(%a+)%s*=%s*(%d+)")
+      local texFace, texId = match:match("Texture%.(%a+)%s*=%s*(%d+)")
+      local meshTypeSA = match:match("MeshType:%s*(%a+)")
+      local meshIdSS = match:match("MeshId:%s*(%S+)")
+
+      local meshSS = meshIdSS
+      meshSS = meshIdSS or match:match("Mesh:%s*(%S+)")
+
+      local meshTextureIdSS = match:match("MeshTextureId:%s*(%S+)")
+
+      local meshTextureSS = meshTextureIdSS
+      meshTextureSS = meshTextureIdSS or match:match("MeshTexture:%s*(%S+)")
+
+      local v15 = 1
+      local meshScaleS = match:match("MeshScale:%s*([^\n\r]+)")
+      local v16 = 1
+      local v17 = 1
+
+      if meshScaleS then
+        local v18, v19, v20 = meshScaleS:match("([%d%.]+)%s*,%s*([%d%.]+)%s*,%s*([%d%.]+)")
+
+        if v18 and v19 and v20 then
+          v17 = v20
+          v15 = v19
+          v16 = v18
+        end
+      end
+
+      local lightSTtRue = match:match("Light:%s*[Tt]rue") and true or false
+      local fireSTtRue = match:match("Fire:%s*[Tt]rue") and true or false
+      local unanchoredSTtRue = match:match("Unanchored:%s*[Tt]rue") and true or false
+      local shape = "Normal"
+
+      if match:match("SpawnPoint:%s*[Tt]rue") then
+        shape = "Spawn"
+      elseif shapeSAD == "Cylinder" then
+        shape = "Cylinder"
+      elseif shapeSAD == "Ball" or shapeSAD == "Sphere" then
+        shape = "Ball"
+      elseif shapeSAD == "Wedge" then
+        shape = "Wedge"
+      end
+
+      local color = Color3.new(1, 1, 1)
+
+      if v12 and v13 and v14 then
+        local v21 = f2(v12)
+        local v22 = f2(v13)
+        local v23 = f2(v14)
+
+        if v21 > 1 or v22 > 1 or v23 > 1 then
+          color = Color3.fromRGB(v21, v22, v23)
+        else
+          color = Color3.new(v21, v22, v23)
+        end
+      end
+
+      table.insert(v2, {
+        pos = Vector3.new(f2(v3), f2(v4), f2(v5)),
+        rot = Vector3.new(f2(v6), f2(v7), f2(v8)),
+        shape = shape,
+        size = Vector3.new(f2(v9, 1), f2(v10, 1), f2(v11, 1)),
+        color = color,
+        material = materialSAD or "Plastic",
+        transparency = f2(transparencySD),
+        decalFace = decalFace,
+        decalId = decalId,
+        texFace = texFace,
+        texId = texId,
+        meshType = meshTypeSA,
+        meshId = meshSS,
+        meshTextureId = meshTextureSS,
+        meshScale = Vector3.new(f2(v16, 1), f2(v15, 1), f2(v17, 1)),
+        hasLight = lightSTtRue,
+        hasFire = fireSTtRue,
+        collision = not match:match("CanCollide:%s*[Ff]alse"),
+        isUnanchored = unanchoredSTtRue,
+      })
+    end
+  end
+
+  local v24 = #v2
+  local vector, cframe, cframe2, v25, v26
+
+  if v24 == 0 then
+    warn("خطا: پارتی یافت نشد!")
+    return
+  else
+    local pos = nil
+    local pos2 = nil
+
+    for index3, value3 in ipairs(v2) do
+      if not pos2 then
+        pos2 = value3.pos
+        pos = value3.pos
+      else
+        pos2 = Vector3.new(
+          math.min(pos2.X, value3.pos.X), math.min(pos2.Y, value3.pos.Y),
+          math.min(pos2.Z, value3.pos.Z)
+        )
+
+        pos = Vector3.new(
+          math.max(pos.X, value3.pos.X), math.max(pos.Y, value3.pos.Y),
+          math.max(pos.Z, value3.pos.Z)
+        )
+      end
+    end
+
+    local vector2 = Vector3.new((pos2.X + pos.X) / 2, pos2.Y, (pos2.Z + pos.Z) / 2)
+    cframe = CFrame.new(vector2)
+    cframe2 = CFrame.new(0, 0, 0)
+    local character = localPlayer.Character
+
+    local humanoidRootPart = character
+    humanoidRootPart = character and localPlayer.Character:FindFirstChild("HumanoidRootPart")
+
+    if humanoidRootPart then
+      local vector3 = Vector3.new(
+        humanoidRootPart.CFrame.LookVector.X, 0, humanoidRootPart.CFrame.LookVector.Z
+      )
+
+      if vector3.Magnitude < 0.01 then
+        vector = Vector3.new(0, 0, -1)
+      else
+        vector = vector3.Unit
+      end
+
+      local v27 = humanoidRootPart.Position + vector * 20 - Vector3.new(0, 2.5, 0)
+      cframe2 = CFrame.lookAt(v27, v27 + vector)
+    end
+
+    v25 = {
+      resize = {},
+      color = {},
+      material = {},
+      anchor = {},
+      collision = {},
+      meshCreate = {},
+      meshSync = {},
+      decalCreate = {},
+      decalSync = {},
+      lightCreate = {},
+      lightSync = {},
+      decorationCreate = {},
+    }
+
+    v26 = 0
+
+    for index4, value4 in ipairs(v2) do
+      local v28 = value4
+
+      task.spawn(function()
+        local v29, v30 = pcall(function()
+          local v31 = cframe2 * cframe:ToObjectSpace(CFrame.new(v28.pos) * CFrame.fromOrientation(
+            math.rad(v28.rot.X), math.rad(v28.rot.Y), math.rad(v28.rot.Z)
+          ))
+
+          if v28.meshType == "Cylinder" then
+            v31 = v31 * CFrame.Angles(0, 0, math.rad(90))
+            v28.size = Vector3.new(v28.size.Y, v28.size.X, v28.size.Z)
+            v28.meshScale = Vector3.new(v28.meshScale.Y, v28.meshScale.X, v28.meshScale.Z)
+          end
+
+          return serverEndpoint:InvokeServer("CreatePart", v28.shape, v31, workspace)
+        end)
+
+        local v32 = v29 and v30 and typeof(v30) == "Instance"
+        local meshType, v33, v34
+
+        if v32 then
+          table.insert(v25.resize, { Part = v30, CFrame = v30.CFrame, Size = v28.size })
+          table.insert(v25.color, { Part = v30, Color = v28.color })
+          table.insert(v25.anchor, { Part = v30, Anchored = not v28.isUnanchored })
+          table.insert(v25.collision, { Part = v30, CanCollide = v28.collision })
+
+          local v35, v36 = pcall(function()
+            local material = v28.material
+            return Enum.Material[material:gsub("%s+", "")]
+          end)
+
+          table.insert(v25.material, {
+            Part = v30,
+            Material = v35 and v36 or Enum.Material.Plastic,
+            Transparency = v28.transparency,
+          })
+
+          if v28.hasLight or true then
+            local hasLight = v28.hasLight and 60 or tonumber(7) or 15
+            local hasLight2 = v28.hasLight and 3 or tonumber(0.011) or 3
+
+            table.insert(v25.lightCreate, { Part = v30, LightType = "PointLight" })
+
+            table.insert(v25.lightSync, {
+              Part = v30,
+              LightType = "PointLight",
+              Range = hasLight,
+              Brightness = hasLight2,
+              Color = Color3.new(1, 1, 1),
+              Shadows = false,
+            })
+          end
+
+          if v28.hasFire then
+            table.insert(v25.decorationCreate, { Part = v30, DecorationType = "Fire" })
+          end
+
+          if v28.meshId or v28.meshType then
+            table.insert(v25.meshCreate, { Part = v30 })
+            local fileMesh = Enum.MeshType.FileMesh
+
+            if v28.meshType then
+              meshType = ({
+                File = "FileMesh",
+                FileMesh = "FileMesh",
+                Block = "Brick",
+                Brick = "Brick",
+                Head = "Head",
+                Sphere = "Sphere",
+                Wedge = "Wedge",
+                Cylinder = "Cylinder",
+              })[v28.meshType] or v28.meshType
+
+              local v37, v38 = pcall(function() return Enum.MeshType[meshType] end)
+
+              if v37 and v38 then
+                fileMesh = v38
+              end
+            end
+
+            local textureId = ""
+            local meshId = ""
+
+            if v28.meshId then
+              local d = v28.meshId:match("%d+")
+
+              if d then
+                meshId = "rbxassetid://" .. d
+              end
+            end
+
+            if v28.meshTextureId then
+              local d2 = v28.meshTextureId:match("%d+")
+
+              if d2 then
+                textureId = "rbxassetid://" .. d2
+              end
+            end
+
+            table.insert(v25.meshSync, {
+              Part = v30,
+              MeshType = fileMesh,
+              MeshId = meshId,
+              TextureId = textureId,
+              Scale = v28.meshScale,
+              Offset = Vector3.new(0, 0, 0),
+            })
+          end
+
+          if v28.decalFace and v28.decalId and v28.decalId:match("%d+") then
+            v33 = v28.decalFace:sub(1, 1):upper() .. v28.decalFace:sub(2):lower()
+            local v39, v40 = pcall(function() return Enum.NormalId[v33] end)
+
+            if v39 and v40 then
+              table.insert(v25.decalCreate, { Part = v30, Face = v40, TextureType = "Decal" })
+              local decalId2 = v28.decalId
+
+              table.insert(v25.decalSync, {
+                Part = v30,
+                Face = v40,
+                TextureType = "Decal",
+                Texture = "rbxassetid://" .. decalId2:match("%d+"),
+              })
+            end
+          end
+
+          if v28.texFace and v28.texId and v28.texId:match("%d+") then
+            v34 = v28.texFace:sub(1, 1):upper() .. v28.texFace:sub(2):lower()
+            local v41, v42 = pcall(function() return Enum.NormalId[v34] end)
+
+            if v41 and v42 then
+              table.insert(v25.decalCreate, { Part = v30, Face = v42, TextureType = "Texture" })
+              local texId2 = v28.texId
+
+              table.insert(v25.decalSync, {
+                Part = v30,
+                Face = v42,
+                TextureType = "Texture",
+                Texture = "rbxassetid://" .. texId2:match("%d+"),
+              })
+            end
+          end
+        end
+
+        v26 = v26 + 1
+      end)
+    end
+
+    while v26 < v24 do
+      runService.Heartbeat:Wait()
+    end
+
+    print("پایه‌ها ایجاد شدند! تزریق یکجای تمامی استایل‌ها...")
+
+    f1("SyncResize", v25.resize)
+    f1("SyncColor", v25.color)
+    f1("SyncMaterial", v25.material)
+    f1("SyncAnchor", v25.anchor)
+    f1("SyncCollision", v25.collision)
+
+    if #v25.lightCreate > 0 then
+      v1 = v1 + 1
+
+      task.spawn(function()
+        pcall(function() serverEndpoint:InvokeServer("CreateLights", v25.lightCreate) end)
+        pcall(function() serverEndpoint:InvokeServer("SyncLighting", v25.lightSync) end)
+        v1 = v1 - 1
+      end)
+    end
+
+    if #v25.decorationCreate > 0 then
+      f1("CreateDecorations", v25.decorationCreate)
+    end
+
+    if #v25.meshCreate > 0 then
+      v1 = v1 + 1
+
+      task.spawn(function()
+        pcall(function() serverEndpoint:InvokeServer("CreateMeshes", v25.meshCreate) end)
+        pcall(function() serverEndpoint:InvokeServer("SyncMesh", v25.meshSync) end)
+        v1 = v1 - 1
+      end)
+    end
+
+    if #v25.decalCreate > 0 then
+      v1 = v1 + 1
+
+      task.spawn(function()
+        pcall(function() serverEndpoint:InvokeServer("CreateTextures", v25.decalCreate) end)
+        pcall(function() serverEndpoint:InvokeServer("SyncTexture", v25.decalSync) end)
+        v1 = v1 - 1
+      end)
+    end
+
+    print("در حال هماهنگی با سرور...")
+
+    while v1 > 0 do
+      runService.Heartbeat:Wait()
+    end
+
+    print("مدل با موفقیت در مقابل شما اسپاون شد!")
+    return
+  end
+end
+
+task.spawn(function()
+  f3([[
+Part 1:
+ Position: (-163.17, 16.23, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 2:
+ Position: (-159.81, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 3:
+ Position: (-163.17, 12.30, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 4:
+ Position: (-156.65, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 5:
+ Position: (-160.29, 20.00, 82.23)
+ Rotation: (-45.00, -90.00, -90.00)
+ Shape: Block
+ Size: (0.60, 0.20, 0.20)
+ Color: 0.87451, 0.87451, 0.866667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 6:
+ Position: (-155.24, 13.61, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 7:
+ Position: (-159.24, 15.73, 82.10)
+ Rotation: (0.00, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (12.36, 0.20, 0.36)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 8:
+ Position: (-162.57, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 9:
+ Position: (-155.24, 11.19, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 10:
+ Position: (-155.24, 13.04, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 11:
+ Position: (-156.95, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 12:
+ Position: (-155.24, 16.37, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 13:
+ Position: (-159.07, 14.44, 82.20)
+ Rotation: (0.00, 90.00, 90.00)
+ Shape: Block
+ Size: (0.80, 0.20, 2.00)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Ice
+ Transparency: 0.00
+
+Part 14:
+ Position: (-156.10, 10.35, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 15:
+ Position: (-163.17, 16.92, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 16:
+ Position: (-155.24, 14.65, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 17:
+ Position: (-157.99, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 18:
+ Position: (-158.62, 19.86, 82.23)
+ Rotation: (-45.00, -90.00, -90.00)
+ Shape: Block
+ Size: (0.20, 0.20, 0.60)
+ Color: 0.87451, 0.87451, 0.866667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 19:
+ Position: (-159.98, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 20:
+ Position: (-160.53, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 21:
+ Position: (-159.22, 20.00, 82.15)
+ Rotation: (90.00, 0.00, 0.00)
+ Shape: Block
+ Size: (4.00, 0.29, 1.79)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Ice
+ Transparency: 0.00
+
+Part 22:
+ Position: (-155.24, 12.24, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 23:
+ Position: (-159.11, 14.34, 82.14)
+ Rotation: (-90.00, 90.00, 0.00)
+ Shape: Cylinder
+ Size: (0.20, 5.60, 12.80)
+ Color: 0.639216, 0.635294, 0.647059
+ Material: Ice
+ Transparency: 0.00
+
+Part 24:
+ Position: (-156.25, 10.35, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 25:
+ Position: (-160.74, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 26:
+ Position: (-155.24, 15.82, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 27:
+ Position: (-163.17, 14.88, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 28:
+ Position: (-163.17, 16.02, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 29:
+ Position: (-159.23, 20.78, 82.22)
+ Rotation: (90.00, 0.00, 0.00)
+ Shape: Block
+ Size: (3.97, 0.20, 0.20)
+ Color: 0.87451, 0.87451, 0.866667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 30:
+ Position: (-155.24, 11.39, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 31:
+ Position: (-158.19, 20.00, 82.23)
+ Rotation: (-45.00, -90.00, -90.00)
+ Shape: Block
+ Size: (0.60, 0.20, 0.20)
+ Color: 0.87451, 0.87451, 0.866667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 32:
+ Position: (-159.21, 22.44, 82.10)
+ Rotation: (0.00, 180.00, -90.00)
+ Shape: Block
+ Size: (0.80, 1.40, 0.20)
+ Color: 0.972549, 0.972549, 0.972549
+ Material: Plastic
+ Transparency: 0.00
+MeshType: FileMesh
+Mesh: 3270017
+MeshScale: 1, 1, 1
+
+Part 33:
+ Position: (-155.24, 14.49, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 34:
+ Position: (-156.44, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 35:
+ Position: (-155.89, 10.35, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 36:
+ Position: (-158.37, 15.84, 82.20)
+ Rotation: (90.00, 0.00, 0.00)
+ Shape: Block
+ Size: (2.20, 0.20, 0.80)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Ice
+ Transparency: 0.00
+
+Part 37:
+ Position: (-155.24, 17.62, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 38:
+ Position: (-155.24, 10.55, 82.11)
+ Rotation: (-78.63, 90.01, -90.01)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 39:
+ Position: (-159.25, 0.50, 82.92)
+ Rotation: (0.00, 180.00, 0.00)
+ Shape: Wedge
+ Size: (0.60, 1.00, 1.00)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Marble
+ Transparency: 0.00
+
+Part 40:
+ Position: (-163.17, 17.06, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 41:
+ Position: (-155.24, 17.21, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 42:
+ Position: (-155.24, 12.69, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 43:
+ Position: (-155.24, 10.69, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 44:
+ Position: (-161.74, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 45:
+ Position: (-159.87, 20.14, 82.23)
+ Rotation: (-45.00, -90.00, -90.00)
+ Shape: Block
+ Size: (0.20, 0.20, 0.60)
+ Color: 0.87451, 0.87451, 0.866667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 46:
+ Position: (-155.24, 15.17, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 47:
+ Position: (-155.24, 15.37, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 48:
+ Position: (-155.24, 16.17, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 49:
+ Position: (-155.24, 16.58, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 50:
+ Position: (-155.24, 16.86, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+ Part 51:
+ Position: (-163.17, 14.55, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 52:
+ Position: (-163.17, 15.64, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 53:
+ Position: (-163.17, 13.93, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 54:
+ Position: (-161.12, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 55:
+ Position: (-155.24, 12.83, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 56:
+ Position: (-159.21, 23.30, 82.48)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Block
+ Size: (1.00, 1.00, 1.00)
+ Color: 0.0509804, 0.411765, 0.67451
+ Material: Plastic
+ Transparency: 0.00
+MeshType: FileMesh
+Mesh: 51226819
+MeshTexture: 72279740
+MeshScale: 1, 1, 1
+
+Part 57:
+ Position: (-158.19, 20.00, 82.23)
+ Rotation: (-45.00, -90.00, -90.00)
+ Shape: Block
+ Size: (0.20, 0.20, 1.00)
+ Color: 0.87451, 0.87451, 0.866667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 58:
+ Position: (-157.77, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 59:
+ Position: (-163.17, 13.30, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 60:
+ Position: (-155.24, 15.74, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 61:
+ Position: (-163.17, 13.67, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 62:
+ Position: (-157.16, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 63:
+ Position: (-162.37, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 64:
+ Position: (-163.17, 10.75, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 65:
+ Position: (-163.17, 14.14, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 66:
+ Position: (-155.24, 17.00, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 67:
+ Position: (-160.15, 19.58, 82.23)
+ Rotation: (-45.00, -90.00, -90.00)
+ Shape: Block
+ Size: (0.60, 0.20, 0.20)
+ Color: 0.87451, 0.87451, 0.866667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 68:
+ Position: (-161.90, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 69:
+ Position: (-158.89, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 70:
+ Position: (-155.27, 10.39, 82.11)
+ Rotation: (-42.32, 90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 71:
+ Position: (-158.05, 19.58, 82.23)
+ Rotation: (-45.00, -90.00, -90.00)
+ Shape: Block
+ Size: (0.60, 0.20, 0.20)
+ Color: 0.87451, 0.87451, 0.866667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 72:
+ Position: (-163.17, 17.47, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 73:
+ Position: (-159.25, 0.50, 81.32)
+ Rotation: (0.00, 0.00, 0.00)
+ Shape: Wedge
+ Size: (0.60, 1.00, 1.00)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Marble
+ Transparency: 0.00
+
+Part 74:
+ Position: (-163.17, 12.67, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 75:
+ Position: (-155.24, 11.83, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 76:
+ Position: (-163.17, 11.89, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 77:
+ Position: (-158.40, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 78:
+ Position: (-155.24, 11.69, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 79:
+ Position: (-163.17, 16.80, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 80:
+ Position: (-159.23, 19.21, 82.22)
+ Rotation: (90.00, 0.00, 0.00)
+ Shape: Block
+ Size: (3.97, 0.20, 0.20)
+ Color: 0.87451, 0.87451, 0.866667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 81:
+ Position: (-155.24, 14.82, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 82:
+ Position: (-155.24, 12.61, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 83:
+ Position: (-155.24, 17.78, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 84:
+ Position: (-163.17, 16.64, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 85:
+ Position: (-163.17, 11.75, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 86:
+ Position: (-157.77, 20.14, 82.23)
+ Rotation: (-45.00, -90.00, -90.00)
+ Shape: Block
+ Size: (0.20, 0.20, 0.60)
+ Color: 0.87451, 0.87451, 0.866667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 87:
+ Position: (-158.61, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 88:
+ Position: (-159.44, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 89:
+ Position: (-160.29, 20.00, 82.23)
+ Rotation: (-45.00, -90.00, -90.00)
+ Shape: Block
+ Size: (0.20, 0.20, 1.00)
+ Color: 0.87451, 0.87451, 0.866667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 90:
+ Position: (-163.17, 14.71, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 91:
+ Position: (-162.16, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 92:
+ Position: (-157.67, 13.74, 82.20)
+ Rotation: (0.00, 90.00, 90.00)
+ Shape: Block
+ Size: (2.20, 0.20, 0.80)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Ice
+ Transparency: 0.00
+
+Part 93:
+ Position: (-155.24, 14.96, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 94:
+ Position: (-161.53, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 95:
+ Position: (-163.17, 13.10, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 96:
+ Position: (-159.24, 4.07, 82.10)
+ Rotation: (0.00, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (8.14, 0.20, 0.36)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 97:
+ Position: (-160.90, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 98:
+ Position: (-163.17, 16.43, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 99:
+ Position: (-157.85, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 100:
+ Position: (-163.17, 11.45, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+ Part 101:
+ Position: (-163.17, 17.68, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 102:
+ Position: (-163.17, 12.10, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 103:
+ Position: (-155.24, 15.96, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 104:
+ Position: (-155.24, 10.84, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 105:
+ Position: (-155.24, 13.87, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 106:
+ Position: (-155.24, 13.24, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 107:
+ Position: (-159.20, 14.28, 82.10)
+ Rotation: (0.00, -90.00, -90.00)
+ Shape: Block
+ Size: (7.60, 0.20, 7.60)
+ Color: 1, 0, 0
+ Material: Ice
+ Transparency: 0.00
+
+Part 108:
+ Position: (-163.17, 10.90, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 109:
+ Position: (-156.81, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 110:
+ Position: (-163.17, 11.25, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 111:
+ Position: (-160.47, 15.24, 82.20)
+ Rotation: (0.00, 90.00, 90.00)
+ Shape: Block
+ Size: (2.40, 0.20, 0.80)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Ice
+ Transparency: 0.00
+
+Part 112:
+ Position: (-163.17, 17.27, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 113:
+ Position: (-159.87, 13.04, 82.20)
+ Rotation: (90.00, 0.00, 0.00)
+ Shape: Block
+ Size: (2.40, 0.20, 0.80)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Ice
+ Transparency: 0.00
+
+Part 114:
+ Position: (-163.17, 15.43, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 115:
+ Position: (-158.45, 0.50, 82.12)
+ Rotation: (0.00, -90.00, 0.00)
+ Shape: Wedge
+ Size: (0.60, 1.00, 1.00)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Marble
+ Transparency: 0.00
+
+Part 116:
+ Position: (-160.43, 20.43, 82.23)
+ Rotation: (-45.00, -90.00, -90.00)
+ Shape: Block
+ Size: (0.60, 0.20, 0.20)
+ Color: 0.87451, 0.87451, 0.866667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 117:
+ Position: (-159.24, 8.88, 82.10)
+ Rotation: (0.00, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (1.47, 0.20, 0.36)
+ Color: 0.466667, 0.564706, 0.509804
+ Material: Plastic
+ Transparency: 0.00
+
+Part 118:
+ Position: (-155.24, 12.45, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 119:
+ Position: (-159.65, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 120:
+ Position: (-155.24, 17.41, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 121:
+ Position: (-163.17, 12.51, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 122:
+ Position: (-158.77, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 123:
+ Position: (-155.24, 11.60, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 124:
+ Position: (-163.17, 15.23, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 125:
+ Position: (-161.11, 20.00, 82.22)
+ Rotation: (90.00, 0.00, 0.00)
+ Shape: Block
+ Size: (0.20, 0.20, 1.78)
+ Color: 0.87451, 0.87451, 0.866667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 126:
+ Position: (-163.17, 10.61, 82.08)
+ Rotation: (-78.61, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 127:
+ Position: (-160.12, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 128:
+ Position: (-162.97, 10.42, 82.08)
+ Rotation: (11.06, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 129:
+ Position: (-162.78, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 130:
+ Position: (-155.56, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 131:
+ Position: (-157.57, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 132:
+ Position: (-159.07, 14.44, 82.20)
+ Rotation: (0.00, 90.00, 90.00)
+ Shape: Block
+ Size: (2.00, 0.20, 0.80)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Ice
+ Transparency: 0.00
+
+Part 133:
+ Position: (-159.25, 18.05, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (8.03, 0.36, 0.36)
+ Color: 1, 0, 0
+ Material: Ice
+ Transparency: 0.00
+
+Part 134:
+ Position: (-155.24, 14.08, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 135:
+ Position: (-163.17, 15.02, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 136:
+ Position: (-159.25, 0.90, 82.12)
+ Rotation: (0.00, 90.00, 0.00)
+ Shape: Block
+ Size: (0.60, 0.20, 0.60)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Marble
+ Transparency: 0.00
+
+Part 137:
+ Position: (-159.03, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 138:
+ Position: (-155.24, 13.45, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 139:
+ Position: (-163.17, 17.84, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 140:
+ Position: (-163.17, 12.89, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 141:
+ Position: (-163.17, 13.79, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 142:
+ Position: (-159.24, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 143:
+ Position: (-155.44, 10.36, 82.11)
+ Rotation: (11.05, 90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 144:
+ Position: (-160.05, 0.50, 82.12)
+ Rotation: (0.00, 90.00, 0.00)
+ Shape: Wedge
+ Size: (0.60, 1.00, 1.00)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Marble
+ Transparency: 0.00
+
+Part 145:
+ Position: (-155.24, 15.58, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 146:
+ Position: (-160.98, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 147:
+ Position: (-155.24, 10.98, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 148:
+ Position: (-163.17, 14.34, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 149:
+ Position: (-163.17, 13.51, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+
+Part 150:
+ Position: (-157.33, 19.99, 82.22)
+ Rotation: (90.00, 0.00, 0.00)
+ Shape: Block
+ Size: (0.20, 0.20, 1.76)
+ Color: 0.87451, 0.87451, 0.866667
+ Material: Plastic
+ Transparency: 0.00
+
+ Part 151:
+ Position: (-160.72, 19.86, 82.23)
+ Rotation: (-45.00, -90.00, -90.00)
+ Shape: Block
+ Size: (0.20, 0.20, 0.60)
+ Color: 0.87451, 0.87451, 0.866667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 152:
+ Position: (-163.17, 11.04, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 153:
+ Position: (-158.33, 20.43, 82.23)
+ Rotation: (-45.00, -90.00, -90.00)
+ Shape: Block
+ Size: (0.60, 0.20, 0.20)
+ Color: 0.87451, 0.87451, 0.866667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 154:
+ Position: (-155.77, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 155:
+ Position: (-155.24, 12.04, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 156:
+ Position: (-160.33, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 157:
+ Position: (-162.02, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 158:
+ Position: (-155.24, 14.28, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 159:
+ Position: (-155.24, 16.74, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 160:
+ Position: (-163.17, 12.75, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 161:
+ Position: (-163.17, 15.88, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 162:
+ Position: (-163.17, 15.80, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 163:
+ Position: (-158.20, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 164:
+ Position: (-157.36, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 165:
+ Position: (-161.33, 10.36, 82.10)
+ Rotation: (-0.03, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 166:
+ Position: (-155.24, 13.73, 82.11)
+ Rotation: (-90.00, 0.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.0666667, 0.0666667, 0.0666667
+ Material: Plastic
+ Transparency: 0.00
+
+Part 167:
+ Position: (-163.17, 11.66, 82.08)
+ Rotation: (-90.00, 180.00, 0.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 1, 0, 0
+ Material: Plastic
+ Transparency: 0.00
+
+Part 168:
+ Position: (-163.14, 10.45, 82.08)
+ Rotation: (-42.31, -90.00, -90.00)
+ Shape: Cylinder
+ Size: (0.36, 0.36, 0.20)
+ Color: 0.929412, 0.913725, 0.913725
+ Material: Plastic
+ Transparency: 0.00
+]])
+end)
